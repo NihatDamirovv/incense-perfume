@@ -2736,3 +2736,12 @@ footer > a:last-child {
   margin-top: 6px;
   letter-spacing: 3px;
 }
+.wordmark.has-logo .logo-tagline {
+  font-size: 10px;
+}
+@media (max-width: 760px) {
+  .wordmark.has-logo .logo-tagline {
+    font-size: 8.5px;
+    letter-spacing: 2.4px;
+  }
+}
