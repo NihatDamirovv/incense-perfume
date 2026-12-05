@@ -27,6 +27,10 @@ export const defaultSettings = {
   heroArtType: "EAU DE PARFUM",
   showBrands: true,
   brandsHeading: "ƏTİR DÜNYASININ İMZALARI",
+  showFeatured: true,
+  featuredEyebrow: "INCENSE SEÇİMİ",
+  featuredTitle: "Seçilmişlər",
+  featuredDescription: "",
   collectionEyebrow: "",
   collectionTitle: "Parfümlər",
   collectionDescription: "",
@@ -143,6 +147,21 @@ export const contentGroups: {
       { key: "heroBottleName", label: "Nümunə flakon adı" },
       { key: "heroArtLabel", label: "Şəklin sol alt yazısı" },
       { key: "heroArtType", label: "Şəklin sağ alt yazısı" },
+    ],
+  },
+  {
+    title: "Seçilmişlər",
+    description:
+      "Ana səhifənin yuxarısındakı seçilmiş parfümlər. Parfümləri Məhsullar bölməsində ulduz düyməsi ilə seçin.",
+    fields: [
+      {
+        key: "showFeatured",
+        label: "Seçilmişlər bölməsini göstər",
+        kind: "toggle",
+      },
+      { key: "featuredEyebrow", label: "Üst başlıq" },
+      { key: "featuredTitle", label: "Başlıq" },
+      { key: "featuredDescription", label: "Mətn", kind: "textarea" },
     ],
   },
   {

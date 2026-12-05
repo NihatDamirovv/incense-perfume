@@ -1133,6 +1133,10 @@
                       "heroArtType",
                       "showBrands",
                       "brandsHeading",
+                      "showFeatured",
+                      "featuredEyebrow",
+                      "featuredTitle",
+                      "featuredDescription",
                       "collectionEyebrow",
                       "collectionTitle",
                       "collectionDescription",
@@ -1276,6 +1280,22 @@
                       "brandsHeading": {
                         "type": "string",
                         "default": "ƏTİR DÜNYASININ İMZALARI"
+                      },
+                      "showFeatured": {
+                        "type": "boolean",
+                        "default": true
+                      },
+                      "featuredEyebrow": {
+                        "type": "string",
+                        "default": "INCENSE SEÇİMİ"
+                      },
+                      "featuredTitle": {
+                        "type": "string",
+                        "default": "Seçilmişlər"
+                      },
+                      "featuredDescription": {
+                        "type": "string",
+                        "default": ""
                       },
                       "collectionEyebrow": {
                         "type": "string",
@@ -1612,6 +1632,11 @@
           "available": {
             "type": "boolean"
           },
+          "featured": {
+            "type": "boolean",
+            "default": false,
+            "description": "Shown in the home page featured section"
+          },
           "origin": {
             "type": "string",
             "enum": [
@@ -1729,6 +1754,10 @@
           "heroArtType",
           "showBrands",
           "brandsHeading",
+          "showFeatured",
+          "featuredEyebrow",
+          "featuredTitle",
+          "featuredDescription",
           "collectionEyebrow",
           "collectionTitle",
           "collectionDescription",
@@ -1872,6 +1901,22 @@
           "brandsHeading": {
             "type": "string",
             "default": "ƏTİR DÜNYASININ İMZALARI"
+          },
+          "showFeatured": {
+            "type": "boolean",
+            "default": true
+          },
+          "featuredEyebrow": {
+            "type": "string",
+            "default": "INCENSE SEÇİMİ"
+          },
+          "featuredTitle": {
+            "type": "string",
+            "default": "Seçilmişlər"
+          },
+          "featuredDescription": {
+            "type": "string",
+            "default": ""
           },
           "collectionEyebrow": {
             "type": "string",

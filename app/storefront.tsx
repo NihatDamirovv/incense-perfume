@@ -263,6 +263,124 @@ export default function Storefront({
           ? b.price - a.price
           : 0,
     );
+  const productCard = (p: Product, featuredCard = false) => (
+    <article
+      className={"product" + (featuredCard ? " featured-product" : "")}
+      key={p.id}
+      data-edit-product={p.id}
+    >
+      <div className="product-image">
+        <button
+          className={
+            "favorite icon " +
+            (likes.includes(p.id) ? "liked" : "")
+          }
+          aria-label={
+            likes.includes(p.id)
+              ? "Bəyəndiklərimdən çıxar"
+              : "Bəyəndiklərimə əlavə et"
+          }
+          onClick={() => toggle(p.id)}
+        >
+          <Heart
+            size={18}
+            fill={
+              likes.includes(p.id) ? "currentColor" : "none"
+            }
+          />
+        </button>
+        {!p.available ? (
+          <span className="badge">Tükənib</span>
+        ) : (
+          featuredCard && <span className="badge featured-badge">Seçilmiş</span>
+        )}
+        <a
+          className="image-button"
+          aria-label={p.name + " haqqında"}
+          href={productUrl(p.id, filters)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {p.image ? (
+            <img src={p.image} alt={p.brand + " " + p.name} />
+          ) : (
+            <Bottle
+              brand={p.brand}
+              name={p.name}
+              variant={products.indexOf(p)}
+            />
+          )}
+        </a>
+        <a
+          className="quick-view"
+          href={productUrl(p.id, filters)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Ətraflı bax <Plus size={16} />
+        </a>
+      </div>
+      <div className="product-meta">
+        <span>{p.brand}</span>
+        <small>{p.gender}</small>
+      </div>
+      <a
+        className="product-name"
+        href={productUrl(p.id, filters)}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {p.name}
+      </a>
+      <div className="product-bottom">
+        <span>Eau de Parfum · {productOptions(p).map((v) => v.size).join(" / ")} ml</span>
+        <strong>{Math.min(...productOptions(p).map((v) => v.price))} ₼{p.variants?.length ? "-dən" : ""}</strong>
+      </div>
+      <div className="product-actions">
+        {p.variants?.length ? (
+          <a className="button" href={productUrl(p.id, filters)} target="_blank" rel="noopener noreferrer">
+            Həcm seçin
+          </a>
+        ) : <>
+        <button
+          className="button"
+          disabled={!p.available || ordering}
+          onClick={() => order([{ id: p.id, quantity: 1 }])}
+        >
+          {
+            <span data-edit="orderButton">
+              {settings.orderButton ||
+                (visualEditing ? "orderButton · Edit" : "")}
+            </span>
+          }
+        </button>
+        <button
+          className="cart-add"
+          disabled={!p.available}
+          aria-label={p.name + " " + settings.cartButton}
+          onClick={() => addToCart(p.id)}
+        >
+          <ShoppingBag size={16} />
+          <span>
+            {
+              <span data-edit="cartButton">
+                {settings.cartButton ||
+                  (visualEditing ? "cartButton · Edit" : "")}
+              </span>
+            }
+          </span>
+        </button>
+        </>}
+      </div>
+    </article>
+  );
+  const featured = products.filter((p) => p.featured);
+  const showFeatured =
+    settings.showFeatured &&
+    !catalogView &&
+    !active &&
+    pageView === "catalog" &&
+    featured.length > 0;
   const reset = () => {
     window.location.assign("/kolleksiya");
   };
@@ -389,7 +507,7 @@ export default function Storefront({
           <a
             href={catalogUrl({ ...filters, favorites: !favorites })}
             className={favorites ? "selected" : ""}
-            aria-label="Seçilmişlər"
+            aria-label="Bəyəndiklərim"
           >
             <Heart size={20} />
             <small>{likes.length || ""}</small>
@@ -518,6 +636,39 @@ export default function Storefront({
               </div>
             </section>
           )}
+        {showFeatured && (
+          <section className="featured-section" aria-labelledby="featured-title">
+            <div className="featured-inner">
+              <div className="section-heading">
+                <div>
+                  <div className="eyebrow">
+                    <span data-edit="featuredEyebrow">
+                      {settings.featuredEyebrow ||
+                        (visualEditing ? "featuredEyebrow · Edit" : "")}
+                    </span>
+                  </div>
+                  <h2 id="featured-title">
+                    <span data-edit="featuredTitle">
+                      {settings.featuredTitle ||
+                        (visualEditing ? "featuredTitle · Edit" : "")}
+                    </span>
+                  </h2>
+                </div>
+                {(settings.featuredDescription || visualEditing) && (
+                  <p className="preserve-lines">
+                    <span data-edit="featuredDescription">
+                      {settings.featuredDescription ||
+                        (visualEditing ? "featuredDescription · Edit" : "")}
+                    </span>
+                  </p>
+                )}
+              </div>
+              <div className="featured-grid">
+                {featured.map((p) => productCard(p, true))}
+              </div>
+            </div>
+          </section>
+        )}
         {active && (
           <ProductDetail
             product={products.find((p) => p.id === active.id) || active}
@@ -562,7 +713,7 @@ export default function Storefront({
                 </div>
                 <h2>
                   {favorites ? (
-                    "Seçilmiş ətirlər"
+                    "Bəyəndiyim ətirlər"
                   ) : gender !== "Hamısı" ? (
                     gender + " parfümləri"
                   ) : (
@@ -691,7 +842,7 @@ export default function Storefront({
                   {brand !== "Hamısı" && <span> / {brand}</span>}
                   {favorites && (
                     <button onClick={() => updateQuery({ favorites: false })}>
-                      Seçilmişlər ×
+                      Bəyəndiklərim ×
                     </button>
                   )}
                 </div>
@@ -709,115 +860,7 @@ export default function Storefront({
                   </div>
                 ) : (
                   <div className="product-grid">
-                    {list.map((p) => (
-                      <article
-                        className="product"
-                        key={p.id}
-                        data-edit-product={p.id}
-                      >
-                        <div className="product-image">
-                          <button
-                            className={
-                              "favorite icon " +
-                              (likes.includes(p.id) ? "liked" : "")
-                            }
-                            aria-label={
-                              likes.includes(p.id)
-                                ? "Seçilmişlərdən çıxar"
-                                : "Seçilmişlərə əlavə et"
-                            }
-                            onClick={() => toggle(p.id)}
-                          >
-                            <Heart
-                              size={18}
-                              fill={
-                                likes.includes(p.id) ? "currentColor" : "none"
-                              }
-                            />
-                          </button>
-                          {!p.available && (
-                            <span className="badge">Tükənib</span>
-                          )}
-                          <a
-                            className="image-button"
-                            aria-label={p.name + " haqqında"}
-                            href={productUrl(p.id, filters)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {p.image ? (
-                              <img src={p.image} alt={p.brand + " " + p.name} />
-                            ) : (
-                              <Bottle
-                                brand={p.brand}
-                                name={p.name}
-                                variant={products.indexOf(p)}
-                              />
-                            )}
-                          </a>
-                          <a
-                            className="quick-view"
-                            href={productUrl(p.id, filters)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Ətraflı bax <Plus size={16} />
-                          </a>
-                        </div>
-                        <div className="product-meta">
-                          <span>{p.brand}</span>
-                          <small>{p.gender}</small>
-                        </div>
-                        <a
-                          className="product-name"
-                          href={productUrl(p.id, filters)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {p.name}
-                        </a>
-                        <div className="product-bottom">
-                          <span>Eau de Parfum · {productOptions(p).map((v) => v.size).join(" / ")} ml</span>
-                          <strong>{Math.min(...productOptions(p).map((v) => v.price))} ₼{p.variants?.length ? "-dən" : ""}</strong>
-                        </div>
-                        <div className="product-actions">
-                          {p.variants?.length ? (
-                            <a className="button" href={productUrl(p.id, filters)} target="_blank" rel="noopener noreferrer">
-                              Həcm seçin
-                            </a>
-                          ) : <>
-                          <button
-                            className="button"
-                            disabled={!p.available || ordering}
-                            onClick={() => order([{ id: p.id, quantity: 1 }])}
-                          >
-                            {
-                              <span data-edit="orderButton">
-                                {settings.orderButton ||
-                                  (visualEditing ? "orderButton · Edit" : "")}
-                              </span>
-                            }
-                          </button>
-                          <button
-                            className="cart-add"
-                            disabled={!p.available}
-                            aria-label={p.name + " " + settings.cartButton}
-                            onClick={() => addToCart(p.id)}
-                          >
-                            <ShoppingBag size={16} />
-                            <span>
-                              {
-                                <span data-edit="cartButton">
-                                  {settings.cartButton ||
-                                    (visualEditing ? "cartButton · Edit" : "")}
-                                </span>
-                              }
-                            </span>
-                          </button>
-                          </>}
-                        </div>
-                      </article>
-                    ))}
+                    {list.map((p) => productCard(p))}
                   </div>
                 )}
                 {settings.showDemoNote && (

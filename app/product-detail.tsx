@@ -98,7 +98,7 @@ export default function ProductDetail({
             </button>
           </div>
           <button className="text-button" onClick={() => onFavorite(p.id)}>
-            {liked ? "Seçilmişlərdən çıxar" : "Seçilmişlərə əlavə et"}
+            {liked ? "Bəyəndiklərimdən çıxar" : "Bəyəndiklərimə əlavə et"}
           </button>
         </div>
       </div>

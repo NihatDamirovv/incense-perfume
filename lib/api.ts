@@ -26,6 +26,7 @@ export const productSchema = z
     description: z.string().trim().max(5000),
     image: z.string().regex(/^$|^\/api\/images\/[a-f0-9-]+\.(jpg|png|webp)$/),
     available: z.boolean(),
+    featured: z.boolean().default(false),
     origin: z.enum(["", "Avropa", "Ərəb"]).optional(),
     seasons: z
       .array(z.enum(["Yaz", "Yay", "Payız", "Qış"]))

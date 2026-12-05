@@ -10,6 +10,7 @@ export type Product = {
   description: string;
   image: string;
   available: boolean;
+  featured?: boolean;
   origin?: string;
   seasons?: string[];
   variants?: { size: number; price: number; available: boolean }[];

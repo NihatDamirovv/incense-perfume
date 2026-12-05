@@ -11,6 +11,7 @@ import {
   Package,
   Layers,
   ImagePlus,
+  Star,
 } from "lucide-react";
 import { type Product } from "../data";
 import { seasons, productOrigin } from "../../lib/product-options";
@@ -39,6 +40,7 @@ const blank: ProductDraft = {
   description: "",
   image: "",
   available: true,
+  featured: false,
   origin: "",
   seasons: [],
   variants: [],
@@ -51,6 +53,7 @@ export default function Admin() {
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false),
     [search, setSearch] = useState(""),
+    [onlyFeatured, setOnlyFeatured] = useState(false),
     [deleting, setDeleting] = useState<Product | null>(null);
   const [section, setSection] = useState<
     "products" | "brands" | "content" | "visual"
@@ -124,6 +127,29 @@ export default function Admin() {
       await load();
       setEdit(null);
       setMessage("Məhsul yadda saxlanıldı.");
+    } catch (e) {
+      setMessage((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function toggleFeatured(p: Product) {
+    setBusy(true);
+    setMessage("");
+    try {
+      const r = await fetch("/api/catalog", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ ...p, featured: !p.featured }),
+      });
+      const data = (await r.json()) as { error?: string };
+      if (!r.ok) throw Error(data.error || "Yadda saxlanmadı.");
+      await load();
+      setMessage(
+        p.featured
+          ? `${p.name} seçilmişlərdən çıxarıldı.`
+          : `${p.name} seçilmişlərə əlavə olundu.`,
+      );
     } catch (e) {
       setMessage((e as Error).message);
     } finally {
@@ -280,6 +306,11 @@ export default function Admin() {
                   <strong>{items.filter((p) => p.available).length}</strong>
                   <span>Stokda</span>
                 </div>
+                <div>
+                  <Star />
+                  <strong>{items.filter((p) => p.featured).length}</strong>
+                  <span>Seçilmiş</span>
+                </div>
               </div>
               <div className="admin-toolbar">
                 <h2>Məhsullar</h2>
@@ -290,6 +321,14 @@ export default function Admin() {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
+                </label>
+                <label className="check-label featured-filter">
+                  <input
+                    type="checkbox"
+                    checked={onlyFeatured}
+                    onChange={(e) => setOnlyFeatured(e.target.checked)}
+                  />{" "}
+                  Yalnız seçilmişlər
                 </label>
               </div>
               <p role="status" className="status">
@@ -309,10 +348,12 @@ export default function Admin() {
                   </thead>
                   <tbody>
                     {items
-                      .filter((p) =>
-                        (p.name + " " + p.brand)
-                          .toLocaleLowerCase("az")
-                          .includes(search.toLocaleLowerCase("az")),
+                      .filter(
+                        (p) =>
+                          (!onlyFeatured || p.featured) &&
+                          (p.name + " " + p.brand)
+                            .toLocaleLowerCase("az")
+                            .includes(search.toLocaleLowerCase("az")),
                       )
                       .map((p, i) => (
                         <tr key={p.id}>
@@ -339,8 +380,37 @@ export default function Admin() {
                             <span className="stock">
                               {p.available ? "Stokda" : "Tükənib"}
                             </span>
+                            {p.featured && (
+                              <span className="stock featured-tag">
+                                Seçilmiş
+                              </span>
+                            )}
                           </td>
                           <td>
+                            <button
+                              className={
+                                "icon featured-toggle" +
+                                (p.featured ? " on" : "")
+                              }
+                              disabled={busy}
+                              aria-pressed={!!p.featured}
+                              aria-label={
+                                p.featured
+                                  ? p.name + " seçilmişlərdən çıxar"
+                                  : p.name + " seçilmişlərə əlavə et"
+                              }
+                              title={
+                                p.featured
+                                  ? "Seçilmişlərdən çıxar"
+                                  : "Seçilmişlərə əlavə et"
+                              }
+                              onClick={() => toggleFeatured(p)}
+                            >
+                              <Star
+                                size={17}
+                                fill={p.featured ? "currentColor" : "none"}
+                              />
+                            </button>
                             <button
                               className="icon"
                               aria-label={p.name + " redaktə et"}
@@ -687,6 +757,16 @@ export default function Admin() {
                       }
                     />{" "}
                     Stokda var
+                  </label>
+                  <label className="check-label">
+                    <input
+                      type="checkbox"
+                      checked={!!edit.featured}
+                      onChange={(e) =>
+                        setEdit({ ...edit, featured: e.target.checked })
+                      }
+                    />{" "}
+                    Seçilmişlərdə göstər (ana səhifənin yuxarısında)
                   </label>
                 </div>
               </div>

@@ -30,6 +30,11 @@ const product = {
       description: "Empty or URL returned by /api/upload",
     },
     available: { type: "boolean" },
+    featured: {
+      type: "boolean",
+      default: false,
+      description: "Shown in the home page featured section",
+    },
     origin: { type: "string", enum: ["", "Avropa", "Ərəb"] },
     seasons: {
       type: "array",
