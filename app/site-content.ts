@@ -61,7 +61,8 @@ export const defaultSettings = {
   cartButton: "Səbətə əlavə et",
   checkoutButton: "WhatsApp ilə sifariş et",
   footerText: "Bütün hüquqlar qorunur.",
-  showAdminLink: true,
+  // Köhnə saxlanmış məzmunla uyğunluq üçün qalır; footerdə admin keçidi artıq göstərilmir.
+  showAdminLink: false,
 };
 export type SiteSettings = {
   [K in keyof typeof defaultSettings]: (typeof defaultSettings)[K] extends boolean
@@ -238,11 +239,6 @@ export const contentGroups: {
     description: "Səhifənin alt hissəsi.",
     fields: [
       { key: "footerText", label: "Hüquq / alt qeyd" },
-      {
-        key: "showAdminLink",
-        label: "Admin panel keçidini göstər",
-        kind: "toggle",
-      },
     ],
   },
 ];

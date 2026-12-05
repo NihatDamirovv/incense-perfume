@@ -11,7 +11,6 @@ import {
   Check,
   ShieldCheck,
   Package,
-  LockKeyhole,
   ShoppingBag,
 } from "lucide-react";
 import Bottle from "./bottle";
@@ -1059,11 +1058,6 @@ export default function Storefront({
             </span>
           }
         </span>
-        {settings.showAdminLink && (
-          <a href="/admin">
-            <LockKeyhole size={14} /> Admin panel
-          </a>
-        )}
       </footer>
       {orderError && !cartOpen && (
         <div className="order-toast" role="alert">

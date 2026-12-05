@@ -2578,3 +2578,28 @@ footer > a:last-child {
   height: auto;
   background: none;
 }
+
+/* Kartlar yan-yana simmetrik: ad uzun olsa da qiymət və düymələr eyni səviyyədə */
+.product-grid,
+.featured-grid {
+  align-items: stretch;
+}
+.product {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.product-bottom {
+  margin-top: auto;
+}
+.product-meta {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.product-meta > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.product-meta > small {
+  flex-shrink: 0;
+}
