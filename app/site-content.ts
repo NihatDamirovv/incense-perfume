@@ -153,16 +153,15 @@ export const contentGroups: {
   {
     title: "Seçilmişlər",
     description:
-      "Ana səhifənin yuxarısındakı seçilmiş parfümlər. Parfümləri Məhsullar bölməsində ulduz düyməsi ilə seçin.",
+      "Ana bannerin sağ hissəsində oxlarla dəyişən seçilmiş parfümlər. Parfümləri Məhsullar bölməsində ulduz düyməsi ilə seçin. Heç biri seçilməyibsə, banner şəkli göstərilir.",
     fields: [
       {
         key: "showFeatured",
         label: "Seçilmişlər bölməsini göstər",
         kind: "toggle",
       },
-      { key: "featuredEyebrow", label: "Üst başlıq" },
-      { key: "featuredTitle", label: "Başlıq" },
-      { key: "featuredDescription", label: "Mətn", kind: "textarea" },
+      { key: "featuredEyebrow", label: "Slayderin üst yazısı" },
+      { key: "featuredTitle", label: "Slayderin başlığı" },
     ],
   },
   {

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Bottle from "./bottle";
 import ProductDetail from "./product-detail";
+import FeaturedSlider from "./featured-slider";
 import { productOrigin, seasons, matchesPrice, productOptions } from "../lib/product-options";
 import { type Product } from "./data";
 import { defaultSettings, type SiteSettings, type Brand } from "./site-content";
@@ -262,9 +263,9 @@ export default function Storefront({
           ? b.price - a.price
           : 0,
     );
-  const productCard = (p: Product, featuredCard = false) => (
+  const productCard = (p: Product) => (
     <article
-      className={"product" + (featuredCard ? " featured-product" : "")}
+      className="product"
       key={p.id}
       data-edit-product={p.id}
     >
@@ -288,11 +289,7 @@ export default function Storefront({
             }
           />
         </button>
-        {!p.available ? (
-          <span className="badge">Tükənib</span>
-        ) : (
-          featuredCard && <span className="badge featured-badge">Seçilmiş</span>
-        )}
+        {!p.available && <span className="badge">Tükənib</span>}
         <a
           className="image-button"
           aria-label={p.name + " haqqında"}
@@ -386,12 +383,7 @@ export default function Storefront({
     </article>
   );
   const featured = products.filter((p) => p.featured);
-  const showFeatured =
-    settings.showFeatured &&
-    !catalogView &&
-    !active &&
-    pageView === "catalog" &&
-    featured.length > 0;
+  const showFeatured = settings.showFeatured && featured.length > 0;
   const reset = () => {
     window.location.assign("/kolleksiya");
   };
@@ -601,6 +593,13 @@ export default function Storefront({
                 </div>
               </div>
               <div className="hero-art">
+                {showFeatured ? (
+                  <FeaturedSlider
+                    products={featured}
+                    label={settings.featuredEyebrow}
+                    title={settings.featuredTitle}
+                  />
+                ) : <>
                 {settings.heroImage ? (
                   <img
                     className="custom-hero-image"
@@ -644,42 +643,10 @@ export default function Storefront({
                     }
                   </span>
                 </div>
+                </>}
               </div>
             </section>
           )}
-        {showFeatured && (
-          <section className="featured-section" aria-labelledby="featured-title">
-            <div className="featured-inner">
-              <div className="section-heading">
-                <div>
-                  <div className="eyebrow">
-                    <span data-edit="featuredEyebrow">
-                      {settings.featuredEyebrow ||
-                        (visualEditing ? "featuredEyebrow · Edit" : "")}
-                    </span>
-                  </div>
-                  <h2 id="featured-title">
-                    <span data-edit="featuredTitle">
-                      {settings.featuredTitle ||
-                        (visualEditing ? "featuredTitle · Edit" : "")}
-                    </span>
-                  </h2>
-                </div>
-                {(settings.featuredDescription || visualEditing) && (
-                  <p className="preserve-lines">
-                    <span data-edit="featuredDescription">
-                      {settings.featuredDescription ||
-                        (visualEditing ? "featuredDescription · Edit" : "")}
-                    </span>
-                  </p>
-                )}
-              </div>
-              <div className="featured-grid">
-                {featured.map((p) => productCard(p, true))}
-              </div>
-            </div>
-          </section>
-        )}
         {active && (
           <ProductDetail
             product={products.find((p) => p.id === active.id) || active}
