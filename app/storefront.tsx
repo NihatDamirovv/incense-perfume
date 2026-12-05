@@ -401,13 +401,23 @@ export default function Storefront({
           </div>
         )}
       <header>
-        <a className="wordmark" href="/">
+        <a
+          className={"wordmark" + (settings.logoImage ? " has-logo" : "")}
+          href="/"
+        >
           {settings.logoImage ? (
-            <img
-              className="site-logo"
-              src={settings.logoImage}
-              alt={settings.siteName}
-            />
+            <>
+              <img
+                className="site-logo"
+                src={settings.logoImage}
+                alt={settings.siteName}
+              />
+              {(settings.tagline || visualEditing) && (
+                <span className="logo-tagline" data-edit="tagline">
+                  {settings.tagline || "tagline · Edit"}
+                </span>
+              )}
+            </>
           ) : (
             <>
               {
@@ -996,13 +1006,23 @@ export default function Storefront({
         )}
       </main>
       <footer>
-        <a className="wordmark" href="/">
+        <a
+          className={"wordmark" + (settings.logoImage ? " has-logo" : "")}
+          href="/"
+        >
           {settings.logoImage ? (
-            <img
-              className="site-logo"
-              src={settings.logoImage}
-              alt={settings.siteName}
-            />
+            <>
+              <img
+                className="site-logo"
+                src={settings.logoImage}
+                alt={settings.siteName}
+              />
+              {(settings.tagline || visualEditing) && (
+                <span className="logo-tagline" data-edit="tagline">
+                  {settings.tagline || "tagline · Edit"}
+                </span>
+              )}
+            </>
           ) : (
             <>
               {

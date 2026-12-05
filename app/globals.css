@@ -2724,3 +2724,15 @@ footer > a:last-child {
     right: 22px;
   }
 }
+
+/* Yüklənmiş loqonun altında “Loqonun alt yazısı” görünsün */
+.wordmark.has-logo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.wordmark.has-logo .logo-tagline {
+  margin-top: 6px;
+  letter-spacing: 3px;
+}
