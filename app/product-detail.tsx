@@ -53,6 +53,7 @@ export default function ProductDetail({
             <Bottle
               brand={p.brand}
               name={p.name}
+              type={p.concentration}
               variant={products.findIndex((x) => x.id === p.id)}
             />
           )}
@@ -60,7 +61,7 @@ export default function ProductDetail({
         <div className="detail-summary">
           <p className="eyebrow">{p.brand}</p>
           <h1>{p.name}</h1>
-          <p>{p.gender} · Eau de Parfum</p>
+          <p>{[p.gender, p.concentration].filter(Boolean).join(" · ")}</p>
           <fieldset className="volume-picker">
             <legend>Həcm seçin</legend>
             {options.map((v) => (
@@ -157,6 +158,7 @@ export default function ProductDetail({
                     <Bottle
                       brand={x.brand}
                       name={x.name}
+                      type={x.concentration}
                       variant={products.indexOf(x)}
                     />
                   )}

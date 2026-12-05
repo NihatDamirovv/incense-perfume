@@ -303,6 +303,7 @@ export default function Storefront({
             <Bottle
               brand={p.brand}
               name={p.name}
+              type={p.concentration}
               variant={products.indexOf(p)}
             />
           )}
@@ -329,7 +330,14 @@ export default function Storefront({
         {p.name}
       </a>
       <div className="product-bottom">
-        <span>Eau de Parfum · {productOptions(p).map((v) => v.size).join(" / ")} ml</span>
+        <span>
+          {[
+            p.concentration,
+            productOptions(p).map((v) => v.size).join(" / ") + " ml",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
         <strong>{Math.min(...productOptions(p).map((v) => v.price))} ₼{p.variants?.length ? "-dən" : ""}</strong>
       </div>
       <div className="product-actions">
@@ -623,6 +631,7 @@ export default function Storefront({
                       <Bottle
                         brand={settings.siteName}
                         name={settings.heroBottleName}
+                        type={settings.heroArtType}
                         variant={8}
                       />
                     </div>

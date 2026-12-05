@@ -1415,7 +1415,7 @@
                       },
                       "showAdminLink": {
                         "type": "boolean",
-                        "default": true
+                        "default": false
                       }
                     }
                   },
@@ -1616,6 +1616,12 @@
           "family": {
             "type": "string",
             "maxLength": 100
+          },
+          "concentration": {
+            "type": "string",
+            "maxLength": 60,
+            "default": "",
+            "description": "Shown on cards, e.g. Eau de Parfum; empty shows nothing"
           },
           "notes": {
             "type": "string",
@@ -2036,7 +2042,7 @@
           },
           "showAdminLink": {
             "type": "boolean",
-            "default": true
+            "default": false
           }
         }
       }

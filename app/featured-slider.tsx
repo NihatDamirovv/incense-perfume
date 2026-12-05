@@ -83,6 +83,7 @@ export default function FeaturedSlider({
               <Bottle
                 brand={current.brand}
                 name={current.name}
+                type={current.concentration}
                 variant={products.indexOf(current)}
               />
             </div>

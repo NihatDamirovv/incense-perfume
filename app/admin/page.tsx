@@ -36,6 +36,7 @@ const blank: ProductDraft = {
   size: "",
   gender: "Uniseks",
   family: "",
+  concentration: "",
   notes: "",
   description: "",
   image: "",
@@ -366,6 +367,7 @@ export default function Admin() {
                                   <Bottle
                                     name={p.name}
                                     brand={p.brand}
+                                    type={p.concentration}
                                     variant={i}
                                   />
                                 )}
@@ -727,6 +729,25 @@ export default function Admin() {
                       />
                     </label>
                   </div>
+                  <label>
+                    Növ (kartda həcmin yanında yazılır)
+                    <input
+                      list="concentration-options"
+                      maxLength={60}
+                      placeholder="Məs. Eau de Parfum — boş saxlasanız heç nə yazılmır"
+                      value={edit.concentration || ""}
+                      onChange={(e) =>
+                        setEdit({ ...edit, concentration: e.target.value })
+                      }
+                    />
+                    <datalist id="concentration-options">
+                      <option value="Eau de Parfum" />
+                      <option value="Eau de Toilette" />
+                      <option value="Extrait de Parfum" />
+                      <option value="Parfum" />
+                      <option value="Eau de Cologne" />
+                    </datalist>
+                  </label>
                   <label>
                     Əsas notlar
                     <input

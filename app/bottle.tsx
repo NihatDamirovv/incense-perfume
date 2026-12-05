@@ -2,10 +2,13 @@ export default function Bottle({
   brand = "NOIR",
   name = "EAU DE PARFUM",
   variant = 0,
+  type = "",
 }: {
   brand?: string;
   name?: string;
   variant?: number;
+  /** Etiketdəki alt yazı (məs. Eau de Parfum); boşdursa göstərilmir. */
+  type?: string;
 }) {
   const dark = variant % 3 !== 2;
   return (
@@ -92,7 +95,7 @@ export default function Bottle({
         fontSize="6"
         letterSpacing="2"
       >
-        EAU DE PARFUM
+        {type.toLocaleUpperCase("az")}
       </text>
     </svg>
   );

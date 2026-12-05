@@ -22,6 +22,7 @@ export const productSchema = z
     size: z.number().int().min(1).max(10000),
     gender: z.enum(["Kişi", "Qadın", "Uniseks"]),
     family: z.string().trim().max(100),
+    concentration: z.string().trim().max(60).default(""),
     notes: z.string().trim().max(500),
     description: z.string().trim().max(5000),
     image: z.string().regex(/^$|^\/api\/images\/[a-f0-9-]+\.(jpg|png|webp)$/),

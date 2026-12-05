@@ -6,6 +6,8 @@ export type Product = {
   size: number;
   gender: string;
   family: string;
+  /** Məs. "Eau de Parfum". Admin yazır; boşdursa heç nə göstərilmir. */
+  concentration?: string;
   notes: string;
   description: string;
   image: string;

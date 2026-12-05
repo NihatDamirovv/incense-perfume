@@ -23,6 +23,12 @@ const product = {
     size: { type: "integer", minimum: 1, maximum: 10000 },
     gender: { type: "string", enum: ["Kişi", "Qadın", "Uniseks"] },
     family: { type: "string", maxLength: 100 },
+    concentration: {
+      type: "string",
+      maxLength: 60,
+      default: "",
+      description: "Shown on cards, e.g. Eau de Parfum; empty shows nothing",
+    },
     notes: { type: "string", maxLength: 500 },
     description: { type: "string", maxLength: 5000 },
     image: {
