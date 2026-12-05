@@ -418,13 +418,19 @@ export default function Storefront({
               <img
                 className="site-logo"
                 src={settings.logoImage}
-                alt={settings.siteName}
+                alt=""
               />
-              {(settings.tagline || visualEditing) && (
-                <span className="logo-tagline" data-edit="tagline">
-                  {settings.tagline || "tagline · Edit"}
+              <span className="logo-text">
+                <span className="logo-name" data-edit="siteName">
+                  {settings.siteName ||
+                    (visualEditing ? "siteName · Edit" : "")}
                 </span>
-              )}
+                {(settings.tagline || visualEditing) && (
+                  <span className="logo-tagline" data-edit="tagline">
+                    {settings.tagline || "tagline · Edit"}
+                  </span>
+                )}
+              </span>
             </>
           ) : (
             <>
@@ -1024,13 +1030,19 @@ export default function Storefront({
               <img
                 className="site-logo"
                 src={settings.logoImage}
-                alt={settings.siteName}
+                alt=""
               />
-              {(settings.tagline || visualEditing) && (
-                <span className="logo-tagline" data-edit="tagline">
-                  {settings.tagline || "tagline · Edit"}
+              <span className="logo-text">
+                <span className="logo-name" data-edit="siteName">
+                  {settings.siteName ||
+                    (visualEditing ? "siteName · Edit" : "")}
                 </span>
-              )}
+                {(settings.tagline || visualEditing) && (
+                  <span className="logo-tagline" data-edit="tagline">
+                    {settings.tagline || "tagline · Edit"}
+                  </span>
+                )}
+              </span>
             </>
           ) : (
             <>

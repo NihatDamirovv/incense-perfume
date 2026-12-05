@@ -2725,23 +2725,56 @@ footer > a:last-child {
   }
 }
 
-/* Yüklənmiş loqonun altında “Loqonun alt yazısı” görünsün */
+/* Loqo şəkli + sağında saytın adı və alt yazı */
 .wordmark.has-logo {
   display: inline-flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  text-align: center;
+  gap: 14px;
+  max-width: none;
+  letter-spacing: 0;
+}
+.wordmark.has-logo .site-logo {
+  max-height: 58px;
+  max-width: 90px;
+}
+.wordmark.has-logo .logo-text {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.wordmark.has-logo .logo-name {
+  display: block;
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: 1px;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 .wordmark.has-logo .logo-tagline {
+  display: block;
   margin-top: 6px;
+  font-size: 9px;
   letter-spacing: 3px;
+  white-space: nowrap;
 }
-.wordmark.has-logo .logo-tagline {
-  font-size: 10px;
+footer .wordmark.has-logo .logo-name {
+  font-size: 20px;
 }
 @media (max-width: 760px) {
+  .wordmark.has-logo {
+    gap: 9px;
+  }
+  .wordmark.has-logo .site-logo {
+    max-height: 44px;
+    max-width: 60px;
+  }
+  .wordmark.has-logo .logo-name {
+    font-size: 18px;
+  }
   .wordmark.has-logo .logo-tagline {
-    font-size: 8.5px;
-    letter-spacing: 2.4px;
+    font-size: 7.5px;
+    letter-spacing: 2.2px;
+    margin-top: 4px;
   }
 }
