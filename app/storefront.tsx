@@ -337,9 +337,21 @@ export default function Storefront({
       </div>
       <div className="product-actions">
         {p.variants?.length ? (
-          <a className="button" href={productUrl(p.id, filters)} target="_blank" rel="noopener noreferrer">
-            Həcm seçin
-          </a>
+          <>
+            <a className="button" href={productUrl(p.id, filters)} target="_blank" rel="noopener noreferrer">
+              Həcm seçin
+            </a>
+            <a
+              className="cart-add"
+              href={productUrl(p.id, filters)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={p.name + " — həcm seçib səbətə əlavə et"}
+            >
+              <ShoppingBag size={16} />
+              <span>{settings.cartButton}</span>
+            </a>
+          </>
         ) : <>
         <button
           className="button"
