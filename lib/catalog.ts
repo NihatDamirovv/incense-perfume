@@ -10,7 +10,9 @@ import {
 type Stored = Product & { deleted?: boolean };
 export async function allProducts() {
   const rows = await database()
-    .prepare("SELECT data FROM products")
+    // Ən son əlavə olunan parfüm birinci gəlir. Redaktə (UPSERT) rowid-i
+    // dəyişmir, ona görə məhsulu yeniləmək onun yerini dəyişmir.
+    .prepare("SELECT data FROM products ORDER BY rowid DESC")
     .all<{ data: string }>();
   return rows.results.length
     ? rows.results

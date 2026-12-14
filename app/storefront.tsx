@@ -136,6 +136,16 @@ export default function Storefront({
   }
   function updateQuery(patch: Partial<CatalogFilters>) {
     const next = { ...filters, ...patch };
+    // Mənşə dəyişəndə seçilmiş brend həmin mənşədə yoxdursa, brendi sıfırla.
+    if (
+      patch.origin !== undefined &&
+      next.origin &&
+      next.brand !== "Hamısı" &&
+      !products.some(
+        (p) => p.brand === next.brand && productOrigin(p) === next.origin,
+      )
+    )
+      next.brand = "Hamısı";
     setBrand(next.brand);
     setGender(next.gender);
     setQuery(next.query);
@@ -241,7 +251,16 @@ export default function Storefront({
       localStorage.setItem("noir-favorites", JSON.stringify(next));
       return next;
     });
-  const brands = brandEntries.map((b) => b.name);
+  // Mənşə seçilibsə, brend filtrində yalnız həmin mənşədə parfümü olan brendlər.
+  const brands = brandEntries
+    .map((b) => b.name)
+    .filter(
+      (name) =>
+        !extra.origin ||
+        products.some(
+          (p) => p.brand === name && productOrigin(p) === extra.origin,
+        ),
+    );
   const selectedBrand = brandEntries.find((b) => b.name === brand);
   const list = products
     .filter(
