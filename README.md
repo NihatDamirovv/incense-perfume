@@ -129,3 +129,5 @@ Yeni endpointlər:
 İctimai səhifələr Cloudflare keşində saxlanır (`lib/page-cache.ts`). Keş açarına son audit qeydi daxildir, ona görə admin dəyişiklikləri dərhal görünür. Məzmunu dəyişən hər yeni əməliyyat `audit_log`-a yazmalıdır.
 
 Ehtiyat nüsxə: `npm run backup` canlı bazanı və şəkilləri `Documents/incense-backup` qovluğuna yazır və nüsxənin açıldığını yoxlayır. Canlı baza dəyişmir.
+
+Windows-da `Incense Backup` tapşırığı bunu hər bazar günü 12:00-da işə salır (`scripts/backup-weekly.ps1`). Kompüter sönülüdürsə, açılandan sonra işləyir; jurnal nüsxə qovluğundakı `log.txt` faylındadır.
