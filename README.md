@@ -121,3 +121,9 @@ Yeni endpointlər:
 | POST         | `/api/checkout`    | Müştəri; `{items: [{id, quantity}]}` |
 
 `npm run test:cms` lokal serverdə brend CRUD, məhsullara ad dəyişikliyi, məzmunun saxlanması, paralel redaktə qorunması, WhatsApp mesajı və stok yoxlamalarını test edir. Test öz yaratdığı məhsul/brendi silir və əvvəlki sayt məzmununu bərpa edir. Lokal test zamanı məzmun qısa müddət dəyişir. Lokal və hosted bazalar ayrıdır; localhost-da etdiyiniz məzmun redaktələri hosted bazaya avtomatik köçmür.
+
+## Cloudflare-ə yükləmə
+
+`npm run build`, sonra `npm run deploy:cloudflare`. Skript saytı `incense-perfume` Worker-inə yükləyir və `incenseperfume.az` domenini, D1 bazasını, R2 şəkil yaddaşını qoşur. Admin şifrəsi bir dəfə təyin olunur: `npx wrangler secret put ADMIN_PASSWORD --name incense-perfume`.
+
+İctimai səhifələr Cloudflare keşində saxlanır (`lib/page-cache.ts`). Keş açarına son audit qeydi daxildir, ona görə admin dəyişiklikləri dərhal görünür. Məzmunu dəyişən hər yeni əməliyyat `audit_log`-a yazmalıdır.
