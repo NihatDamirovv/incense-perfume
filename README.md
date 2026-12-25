@@ -127,3 +127,5 @@ Yeni endpointlər:
 `npm run build`, sonra `npm run deploy:cloudflare`. Skript saytı `incense-perfume` Worker-inə yükləyir və `incenseperfume.az` domenini, D1 bazasını, R2 şəkil yaddaşını qoşur. Admin şifrəsi bir dəfə təyin olunur: `npx wrangler secret put ADMIN_PASSWORD --name incense-perfume`.
 
 İctimai səhifələr Cloudflare keşində saxlanır (`lib/page-cache.ts`). Keş açarına son audit qeydi daxildir, ona görə admin dəyişiklikləri dərhal görünür. Məzmunu dəyişən hər yeni əməliyyat `audit_log`-a yazmalıdır.
+
+Ehtiyat nüsxə: `npm run backup` canlı bazanı və şəkilləri `Documents/incense-backup` qovluğuna yazır və nüsxənin açıldığını yoxlayır. Canlı baza dəyişmir.
