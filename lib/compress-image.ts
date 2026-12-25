@@ -1,10 +1,10 @@
 /** Yüklənən hər şəklin serverdə tuta biləcəyi maksimum yer. */
-export const TARGET_BYTES = 290 * 1024;
+export const TARGET_BYTES = 500 * 1024;
 /** Admin paneldə seçilə bilən orijinal faylın limiti (sıxılmadan əvvəl). */
 export const MAX_SOURCE_BYTES = 30 * 1024 * 1024;
-const MAX_SIDE = 1600;
+const MAX_SIDE = 2000;
 const MIN_SIDE = 320;
-const QUALITIES = [0.9, 0.82, 0.74, 0.66];
+const QUALITIES = [0.95, 0.9, 0.82, 0.74, 0.66];
 
 const toBlob = (canvas: HTMLCanvasElement, type: string, quality?: number) =>
   new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
