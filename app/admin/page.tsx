@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { type Product } from "../data";
 import { seasons, productOrigin } from "../../lib/product-options";
+import { compressImage } from "../../lib/compress-image";
 import VisualEditor from "./visual-editor";
 import Bottle from "../bottle";
 import CmsPanel from "./cms-panel";
@@ -163,7 +164,7 @@ export default function Admin() {
     setMessage("");
     try {
       const form = new FormData();
-      form.append("file", file);
+      form.append("file", await compressImage(file));
       const r = await fetch("/api/upload", {
         method: "POST",
         headers: { Authorization: `Bearer ${password}` },
@@ -497,7 +498,7 @@ export default function Admin() {
                       onChange={(e) => upload(e.target.files?.[0])}
                     />
                   </label>
-                  <small>JPG, PNG, WebP · Maksimum 5 MB</small>
+                  <small>JPG, PNG, WebP · 30 MB-dək, avtomatik sıxılır</small>
                   {edit.image && (
                     <button
                       type="button"

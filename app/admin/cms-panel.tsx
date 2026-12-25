@@ -1,4 +1,5 @@
 "use client";
+import { compressImage } from "../../lib/compress-image";
 import { useEffect, useState } from "react";
 import {
   Plus,
@@ -55,16 +56,12 @@ export function ImageEditor({
     [error, setError] = useState("");
   async function upload(file?: File) {
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setError("Şəkil maksimum 5 MB ola bilər.");
-      return;
-    }
     setBusy(true);
     onBusy?.(true);
     setError("");
     try {
       const form = new FormData();
-      form.set("file", file);
+      form.set("file", await compressImage(file));
       const r = await fetch("/api/upload", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
@@ -112,7 +109,7 @@ export function ImageEditor({
           </button>
         )}
       </div>
-      <small>JPG, PNG və WebP · 5 MB-dək</small>
+      <small>JPG, PNG və WebP · 30 MB-dək, avtomatik sıxılır</small>
       {error && (
         <p className="form-error" role="alert">
           {error}

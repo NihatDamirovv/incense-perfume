@@ -59,7 +59,7 @@ Xəta forması `{ "error": "İzah", "code": "ERROR_CODE" }`. Validasiya xətalar
 
 ## Backend qorunması
 
-Serverdə Zod validasiyası, parametrli SQL, atomik D1 batch + audit, mənşə yoxlaması, SHA-256 digest müqayisəsi, IP həşinə əsaslanan davamlı sorğu limiti (15 dəqiqədə 10 yanlış giriş; dəqiqədə 60 admin sorğusu), 32 KB JSON limiti və 5 MB şəkil limiti var. Fayl tipi həm MIME, həm ilkin baytlarla yoxlanır; SVG qəbul edilmir. Dəyişənlər və şifrələr Git-dən çıxarılıb.
+Serverdə Zod validasiyası, parametrli SQL, atomik D1 batch + audit, mənşə yoxlaması, SHA-256 digest müqayisəsi, IP həşinə əsaslanan davamlı sorğu limiti (15 dəqiqədə 10 yanlış giriş; dəqiqədə 60 admin sorğusu), 32 KB JSON limiti və 5 MB şəkil limiti var. Admin panel şəkilləri göndərməzdən əvvəl brauzerdə 290 KB-dan kiçik ölçüyə sıxır (`lib/compress-image.ts`); orijinal fayl 30 MB-dək ola bilər. Fayl tipi həm MIME, həm ilkin baytlarla yoxlanır; SVG qəbul edilmir. Dəyişənlər və şifrələr Git-dən çıxarılıb.
 
 Silinən məhsul tombstone ilə saxlanır ki, bütün kolleksiya silinəndə nümunələr yenidən görünməsin. Şəkillər avtomatik silinmir: eyni şəkli başqa məhsul da istifadə edə bilər. İstifadəsiz faylların arxivlənməsi/silinməsi ayrıca saxlanma siyasəti ilə edilə bilər.
 
