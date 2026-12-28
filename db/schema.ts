@@ -15,6 +15,8 @@ export const siteSettings = sqliteTable("site_settings", {
 export const products = sqliteTable("products", {
   id: text("id").primaryKey(),
   data: text("data").notNull(),
+  // Admin paneldə əl ilə verilən yer; hələ yerləşdirilməyənlərdə NULL.
+  sortOrder: integer("sort_order"),
 });
 export const rateLimits = sqliteTable(
   "rate_limits",

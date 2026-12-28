@@ -148,7 +148,7 @@ export async function readBody(req: Request, max = 32000) {
   }
   return result;
 }
-export async function readJson(req: Request) {
+export async function readJson(req: Request, max?: number) {
   if (!req.headers.get("content-type")?.includes("application/json"))
     throw new ApiError(
       415,
@@ -156,7 +156,7 @@ export async function readJson(req: Request) {
       "INVALID_CONTENT_TYPE",
     );
   try {
-    return JSON.parse(new TextDecoder().decode(await readBody(req)));
+    return JSON.parse(new TextDecoder().decode(await readBody(req, max)));
   } catch (e) {
     if (e instanceof ApiError) throw e;
     throw new ApiError(400, "JSON formatı düzgün deyil.", "INVALID_JSON");

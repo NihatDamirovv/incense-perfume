@@ -180,6 +180,31 @@ try {
     true,
     "new brand appears",
   );
+  const ids = (await (await call("/api/catalog")).json()).map((p) => p.id);
+  check(ids[0], created, "new product comes first");
+  const order = (list, headers = auth) =>
+    call("/api/products/order", {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({ ids: list }),
+    }).then(async (r) => {
+      await r.text();
+      return r.status;
+    });
+  const listed = async () =>
+    (await (await call("/api/catalog")).json()).map((p) => p.id);
+  check(
+    await order(ids, { "Content-Type": "application/json" }),
+    401,
+    "reorder protected",
+  );
+  check(await order(ids.slice(1)), 409, "incomplete order rejected");
+  check(await order([ids[0], ...ids]), 400, "duplicate order rejected");
+  const moved = [ids.at(-1), ...ids.slice(0, -1)];
+  check(await order(moved), 200, "reorder products");
+  check(await listed(), moved, "custom order persisted");
+  check(await order(ids), 200, "original order restored");
+  check(await listed(), ids, "restored order persisted");
   const audit = await (
     await call("/api/admin/audit", { headers: auth })
   ).json();

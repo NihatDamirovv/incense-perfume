@@ -1,6 +1,7 @@
 import { samples, type Product } from "../app/data";
 import { ApiError, database, productSchema } from "./api";
 import { env } from "cloudflare:workers";
+import { z } from "zod";
 import {
   productOrigin,
   matchesPrice,
@@ -10,9 +11,11 @@ import {
 type Stored = Product & { deleted?: boolean };
 export async function allProducts() {
   const rows = await database()
-    // Ən son əlavə olunan parfüm birinci gəlir. Redaktə (UPSERT) rowid-i
-    // dəyişmir, ona görə məhsulu yeniləmək onun yerini dəyişmir.
-    .prepare("SELECT data FROM products ORDER BY rowid DESC")
+    // Yeni parfümlər (sort_order NULL) birinci, sonra admin paneldə verilən
+    // sıra gəlir. Redaktə (UPSERT) nə rowid-i, nə də sort_order-i dəyişir.
+    .prepare(
+      "SELECT data FROM products ORDER BY sort_order IS NOT NULL, sort_order, rowid DESC",
+    )
     .all<{ data: string }>();
   return rows.results.length
     ? rows.results
@@ -70,6 +73,40 @@ export async function saveProduct(raw: unknown, id?: string) {
       ),
   ]);
   return data;
+}
+const orderSchema = z
+  .object({
+    ids: z
+      .array(z.string().regex(/^[a-zA-Z0-9-]{1,64}$/))
+      .min(1)
+      .max(3000)
+      .refine((v) => new Set(v).size === v.length, "Məhsul təkrarlanır"),
+  })
+  .strict();
+export async function saveProductOrder(raw: unknown) {
+  const { ids } = orderSchema.parse(raw);
+  const current = new Set((await allProducts()).map((p) => p.id));
+  if (ids.length !== current.size || ids.some((id) => !current.has(id)))
+    throw new ApiError(
+      409,
+      "Məhsul siyahısı dəyişib. Səhifəni yeniləyib yenidən cəhd edin.",
+      "ORDER_CONFLICT",
+    );
+  const db = database();
+  await db.batch([
+    ...(await seedStatements()),
+    db
+      .prepare(
+        "UPDATE products SET sort_order=o.key FROM json_each(?) AS o WHERE products.id=o.value",
+      )
+      .bind(JSON.stringify(ids)),
+    db
+      .prepare(
+        "INSERT INTO audit_log(id,action,product_id,created_at) VALUES (?,?,NULL,?)",
+      )
+      .bind(crypto.randomUUID(), "product.reorder", Date.now()),
+  ]);
+  return { ids };
 }
 export async function deleteProduct(id: string) {
   await getProduct(id);

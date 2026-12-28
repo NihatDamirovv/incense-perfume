@@ -67,6 +67,38 @@
       }
     },
     {
+      "name": "Set the display order of all products",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products/order",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Yeni parfüm\",\n  \"brand\": \"Creed\",\n  \"price\": 250,\n  \"size\": 100,\n  \"gender\": \"Uniseks\",\n  \"family\": \"Odunsu\",\n  \"notes\": \"Berqamot · Müşk\",\n  \"description\": \"Parfüm haqqında məlumat\",\n  \"image\": \"\",\n  \"available\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "Get product",
       "request": {
         "method": "GET",

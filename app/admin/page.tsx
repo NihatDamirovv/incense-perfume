@@ -12,6 +12,8 @@ import {
   Layers,
   ImagePlus,
   Star,
+  GripVertical,
+  ArrowUpToLine,
 } from "lucide-react";
 import { type Product } from "../data";
 import { seasons, productOrigin } from "../../lib/product-options";
@@ -19,6 +21,7 @@ import { compressImage } from "../../lib/compress-image";
 import VisualEditor from "./visual-editor";
 import Bottle from "../bottle";
 import CmsPanel from "./cms-panel";
+import { useRowDrag } from "./use-row-drag";
 import {
   defaultSettings,
   type SiteSettings,
@@ -158,6 +161,46 @@ export default function Admin() {
       setBusy(false);
     }
   }
+  async function saveOrder(next: Product[], done: string) {
+    const previous = items;
+    setItems(next);
+    setBusy(true);
+    setMessage("Sıra yadda saxlanılır...");
+    try {
+      const r = await fetch("/api/products/order", {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({ ids: next.map((p) => p.id) }),
+      });
+      const data = (await r.json()) as { error?: string };
+      if (!r.ok) throw Error(data.error || "Sıra yadda saxlanmadı.");
+      setMessage(done);
+    } catch (e) {
+      setItems(previous);
+      setMessage((e as Error).message);
+      await load().catch(() => {});
+    } finally {
+      setBusy(false);
+    }
+  }
+  function moveProduct(id: string, target: string, after: boolean) {
+    const moved = items.find((p) => p.id === id);
+    const next = items.filter((p) => p.id !== id);
+    const at = next.findIndex((p) => p.id === target);
+    if (!moved || at < 0) return;
+    next.splice(at + (after ? 1 : 0), 0, moved);
+    const place = next.indexOf(moved);
+    if (items[place] === moved) return;
+    void saveOrder(next, `${moved.name}: yeni yeri ${place + 1}.`);
+  }
+  const drag = useRowDrag(moveProduct);
+  const visible = items.filter(
+    (p) =>
+      (!onlyFeatured || p.featured) &&
+      (p.name + " " + p.brand)
+        .toLocaleLowerCase("az")
+        .includes(search.toLocaleLowerCase("az")),
+  );
   async function upload(file: File | undefined) {
     if (!file) return;
     setBusy(true);
@@ -340,6 +383,7 @@ export default function Admin() {
                 <table>
                   <thead>
                     <tr>
+                      <th className="drag-cell" aria-label="Sıra" />
                       <th>Məhsul</th>
                       <th>Brend</th>
                       <th>Həcm</th>
@@ -349,16 +393,33 @@ export default function Admin() {
                     </tr>
                   </thead>
                   <tbody>
-                    {items
-                      .filter(
-                        (p) =>
-                          (!onlyFeatured || p.featured) &&
-                          (p.name + " " + p.brand)
-                            .toLocaleLowerCase("az")
-                            .includes(search.toLocaleLowerCase("az")),
-                      )
-                      .map((p, i) => (
-                        <tr key={p.id}>
+                    {visible.map((p, i) => (
+                        <tr
+                          key={p.id}
+                          data-row-id={p.id}
+                          className={drag.rowClass(p.id)}
+                        >
+                          <td className="drag-cell">
+                            <button
+                              className="drag-handle"
+                              disabled={busy}
+                              aria-label={
+                                p.name +
+                                " yerini dəyiş: sürüşdürün və ya yuxarı/aşağı ox düyməsini basın"
+                              }
+                              title="Sürüşdürüb yerini dəyişin"
+                              onPointerDown={(e) => drag.start(e, p.id)}
+                              onKeyDown={(e) => {
+                                const up = e.key === "ArrowUp";
+                                if (!up && e.key !== "ArrowDown") return;
+                                e.preventDefault();
+                                const near = visible[i + (up ? -1 : 1)];
+                                if (near) moveProduct(p.id, near.id, !up);
+                              }}
+                            >
+                              <GripVertical size={18} />
+                            </button>
+                          </td>
                           <td>
                             <div className="table-product">
                               <div>
@@ -390,6 +451,17 @@ export default function Admin() {
                             )}
                           </td>
                           <td>
+                            <button
+                              className="icon"
+                              disabled={busy || items[0]?.id === p.id}
+                              aria-label={p.name + " ən qabağa çıxar"}
+                              title="Ən qabağa çıxar"
+                              onClick={() =>
+                                moveProduct(p.id, items[0].id, false)
+                              }
+                            >
+                              <ArrowUpToLine size={17} />
+                            </button>
                             <button
                               className={
                                 "icon featured-toggle" +

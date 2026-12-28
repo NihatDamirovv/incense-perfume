@@ -147,6 +147,27 @@ const paths = {
       },
     },
   },
+  "/api/products/order": {
+    put: {
+      summary: "Set the display order of all products",
+      ...secured,
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              required: ["ids"],
+              properties: {
+                ids: { type: "array", items: { type: "string" } },
+              },
+            },
+          },
+        },
+      },
+      responses: { 200: response("Order saved"), ...errors },
+    },
+  },
   "/api/products/{id}": {
     parameters: [
       { name: "id", in: "path", required: true, schema: { type: "string" } },
