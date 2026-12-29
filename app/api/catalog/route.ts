@@ -1,7 +1,17 @@
 import { handle, json, authorize, readJson, ApiError } from "../../../lib/api";
-import { allProducts, saveProduct, deleteProduct } from "../../../lib/catalog";
-export async function GET() {
-  return handle(async () => json(await allProducts()));
+import {
+  allProducts,
+  storedProducts,
+  saveProduct,
+  deleteProduct,
+} from "../../../lib/catalog";
+// Admin girişi ilə gizli məhsullar da qaytarılır.
+export async function GET(req: Request) {
+  return handle(async () => {
+    if (!req.headers.has("authorization")) return json(await allProducts());
+    await authorize(req, { write: false });
+    return json(await storedProducts());
+  });
 }
 export async function POST(req: Request) {
   return handle(async () => {

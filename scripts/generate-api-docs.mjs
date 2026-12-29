@@ -41,6 +41,11 @@ const product = {
       default: false,
       description: "Shown in the home page featured section",
     },
+    hidden: {
+      type: "boolean",
+      default: false,
+      description: "Not shown to customers; returned only to the admin",
+    },
     origin: { type: "string", enum: ["", "Avropa", "Ərəb"] },
     seasons: {
       type: "array",

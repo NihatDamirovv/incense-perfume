@@ -9,7 +9,8 @@ import {
   origins,
 } from "./product-options";
 type Stored = Product & { deleted?: boolean };
-export async function allProducts() {
+/** Bütün məhsullar, gizlilər daxil. Yalnız admin əməliyyatları üçün. */
+export async function storedProducts() {
   const rows = await database()
     // Yeni parfümlər (sort_order NULL) birinci, sonra admin paneldə verilən
     // sıra gəlir. Redaktə (UPSERT) nə rowid-i, nə də sort_order-i dəyişir.
@@ -23,10 +24,17 @@ export async function allProducts() {
         .filter((p) => !p.deleted)
     : samples;
 }
-export async function getProduct(id: string) {
-  const p = (await allProducts()).find((p) => p.id === id);
+/** Müştərilərin görə biləcəyi məhsullar. */
+export async function allProducts() {
+  return (await storedProducts()).filter((p) => !p.hidden);
+}
+function findProduct(products: Product[], id: string) {
+  const p = products.find((p) => p.id === id);
   if (!p) throw new ApiError(404, "Parfüm tapılmadı.", "NOT_FOUND");
   return p;
+}
+export async function getProduct(id: string) {
+  return findProduct(await allProducts(), id);
 }
 export async function seedStatements() {
   const db = database();
@@ -41,7 +49,7 @@ export async function seedStatements() {
 }
 export async function saveProduct(raw: unknown, id?: string) {
   const p = productSchema.parse(raw);
-  if (id) await getProduct(id);
+  if (id) findProduct(await storedProducts(), id);
   if (p.image) {
     const file = await env.BUCKET?.head(p.image.replace("/api/images/", ""));
     if (!file)
@@ -85,7 +93,7 @@ const orderSchema = z
   .strict();
 export async function saveProductOrder(raw: unknown) {
   const { ids } = orderSchema.parse(raw);
-  const current = new Set((await allProducts()).map((p) => p.id));
+  const current = new Set((await storedProducts()).map((p) => p.id));
   if (ids.length !== current.size || ids.some((id) => !current.has(id)))
     throw new ApiError(
       409,
@@ -109,7 +117,7 @@ export async function saveProductOrder(raw: unknown) {
   return { ids };
 }
 export async function deleteProduct(id: string) {
-  await getProduct(id);
+  findProduct(await storedProducts(), id);
   const db = database();
   await db.batch([
     ...(await seedStatements()),

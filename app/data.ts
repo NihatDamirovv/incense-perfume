@@ -13,6 +13,8 @@ export type Product = {
   image: string;
   available: boolean;
   featured?: boolean;
+  /** Müştərilərə göstərilmir, yalnız admin paneldə görünür. */
+  hidden?: boolean;
   origin?: string;
   seasons?: string[];
   variants?: { size: number; price: number; available: boolean }[];

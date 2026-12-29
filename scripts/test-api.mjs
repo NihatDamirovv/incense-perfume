@@ -174,6 +174,63 @@ try {
     140,
     "updated value persisted",
   );
+  const setHidden = async (hidden) =>
+    (
+      await call("/api/products/" + created, {
+        method: "PUT",
+        headers: auth,
+        body: JSON.stringify({ ...product, price: 140, hidden }),
+      })
+    ).status;
+  const seen = async (path, headers) =>
+    (await (await call(path, { headers })).text()).includes(created);
+  const buy = async () =>
+    (
+      await call("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: [{ id: created, quantity: 1 }] }),
+      })
+    ).status;
+  check(await seen("/kolleksiya"), true, "visible product on page");
+  check(await setHidden(true), 200, "hide product");
+  for (const path of [
+    "/api/catalog",
+    "/api/products?limit=100",
+    "/",
+    "/kolleksiya",
+    "/brendler",
+    "/haqqimizda",
+    "/elaqe",
+  ])
+    check(await seen(path), false, "hidden product absent from " + path);
+  check(
+    (await call("/api/products/" + created)).status,
+    404,
+    "hidden product API is 404",
+  );
+  check(
+    (await call("/parfum/" + created)).status,
+    404,
+    "hidden product page is 404",
+  );
+  check(await buy(), 409, "hidden product cannot be ordered");
+  check(
+    (await (await call("/api/brands")).json()).data.some(
+      (b) => b.name === "Test Atelier",
+    ),
+    false,
+    "brand with only hidden products absent",
+  );
+  check(await seen("/api/catalog", auth), true, "admin sees hidden product");
+  check(
+    (await call("/api/catalog", { headers: { Authorization: "Bearer bad" } }))
+      .status,
+    401,
+    "hidden products need admin login",
+  );
+  check(await setHidden(false), 200, "show product again");
+  check(await seen("/api/catalog"), true, "product visible again");
   const brands = await (await call("/api/brands")).json();
   check(
     brands.data.some((b) => b.name === "Test Atelier"),

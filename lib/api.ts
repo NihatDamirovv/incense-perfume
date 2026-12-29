@@ -28,6 +28,7 @@ export const productSchema = z
     image: z.string().regex(/^$|^\/api\/images\/[a-f0-9-]+\.(jpg|png|webp)$/),
     available: z.boolean(),
     featured: z.boolean().default(false),
+    hidden: z.boolean().default(false),
     origin: z.enum(["", "Avropa", "Ərəb"]).optional(),
     seasons: z
       .array(z.enum(["Yaz", "Yay", "Payız", "Qış"]))
@@ -167,7 +168,8 @@ async function digest(value: string) {
     await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)),
   );
 }
-export async function authorize(req: Request) {
+/** Oxuma sorğuları (`write: false`) dəqiqəlik yazma limitinə sayılmır. */
+export async function authorize(req: Request, { write = true } = {}) {
   const origin = req.headers.get("origin");
   if (origin && origin !== new URL(req.url).origin)
     throw new ApiError(
@@ -221,6 +223,7 @@ export async function authorize(req: Request) {
       );
     throw new ApiError(401, "Şifrə yanlışdır.", "UNAUTHORIZED");
   }
+  if (!write) return;
   const writeKey = `write:${ipHash}:${Math.floor(now / 60)}`;
   const row = await db
     .prepare(

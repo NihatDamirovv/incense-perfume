@@ -13,6 +13,8 @@ import {
   ImagePlus,
   Star,
   GripVertical,
+  Eye,
+  EyeOff,
   ArrowUpToLine,
 } from "lucide-react";
 import { type Product } from "../data";
@@ -22,6 +24,7 @@ import VisualEditor from "./visual-editor";
 import Bottle from "../bottle";
 import CmsPanel from "./cms-panel";
 import { useRowDrag } from "./use-row-drag";
+import PositionField from "./position-field";
 import {
   defaultSettings,
   type SiteSettings,
@@ -78,11 +81,11 @@ export default function Admin() {
       fetch("/api/settings").then(
         (r) => r.json() as Promise<{ data: SiteSettings }>,
       ),
-      fetch("/api/brands").then((r) => r.json() as Promise<{ data: Brand[] }>),
+      fetch("/api/brands", { headers }).then((r) => r.json() as Promise<{ data: Brand[] }>),
     ]);
     if (s.data) setSettings(s.data);
     if (b.data) setBrands(b.data);
-    const r = await fetch("/api/catalog");
+    const r = await fetch("/api/catalog", { headers });
     const data = (await r.json()) as Product[] & { error?: string };
     if (!r.ok) throw Error(data.error);
     setItems(data);
@@ -183,16 +186,43 @@ export default function Admin() {
       setBusy(false);
     }
   }
-  function moveProduct(id: string, target: string, after: boolean) {
+  function placeProduct(id: string, position: number) {
     const moved = items.find((p) => p.id === id);
+    if (!moved || items[position - 1] === moved) return;
     const next = items.filter((p) => p.id !== id);
-    const at = next.findIndex((p) => p.id === target);
-    if (!moved || at < 0) return;
-    next.splice(at + (after ? 1 : 0), 0, moved);
-    const place = next.indexOf(moved);
-    if (items[place] === moved) return;
-    void saveOrder(next, `${moved.name}: yeni yeri ${place + 1}.`);
+    next.splice(position - 1, 0, moved);
+    void saveOrder(next, `${moved.name}: yeni yeri ${position}.`);
   }
+  function moveProduct(id: string, target: string, after: boolean) {
+    const rest = items.filter((p) => p.id !== id);
+    const at = rest.findIndex((p) => p.id === target);
+    if (at >= 0) placeProduct(id, at + (after ? 2 : 1));
+  }
+  async function toggleHidden(p: Product) {
+    setBusy(true);
+    setMessage("");
+    try {
+      const next = { ...p, hidden: !p.hidden };
+      const r = await fetch("/api/catalog", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(next),
+      });
+      const data = (await r.json()) as { error?: string };
+      if (!r.ok) throw Error(data.error || "Yadda saxlanmadı.");
+      setItems((all) => all.map((x) => (x.id === p.id ? next : x)));
+      setMessage(
+        next.hidden
+          ? `${p.name} gizlədildi, müştərilər görmür.`
+          : `${p.name} yenidən saytda görünür.`,
+      );
+    } catch (e) {
+      setMessage((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const positions = new Map(items.map((p, i) => [p.id, i + 1]));
   const drag = useRowDrag(moveProduct);
   const visible = items.filter(
     (p) =>
@@ -397,7 +427,11 @@ export default function Admin() {
                         <tr
                           key={p.id}
                           data-row-id={p.id}
-                          className={drag.rowClass(p.id)}
+                          className={
+                            [drag.rowClass(p.id), p.hidden && "row-hidden"]
+                              .filter(Boolean)
+                              .join(" ") || undefined
+                          }
                         >
                           <td className="drag-cell">
                             <button
@@ -418,6 +452,35 @@ export default function Admin() {
                               }}
                             >
                               <GripVertical size={18} />
+                            </button>
+                            <PositionField
+                              value={positions.get(p.id)!}
+                              max={items.length}
+                              disabled={busy}
+                              label={p.name + " sıra nömrəsi"}
+                              onMove={(n) => placeProduct(p.id, n)}
+                            />
+                            <button
+                              className="icon hide-toggle"
+                              disabled={busy}
+                              aria-pressed={!!p.hidden}
+                              aria-label={
+                                p.hidden
+                                  ? p.name + " saytda göstər"
+                                  : p.name + " müştərilərdən gizlət"
+                              }
+                              title={
+                                p.hidden
+                                  ? "Gizlidir. Saytda göstər"
+                                  : "Müştərilərdən gizlət"
+                              }
+                              onClick={() => toggleHidden(p)}
+                            >
+                              {p.hidden ? (
+                                <EyeOff size={18} />
+                              ) : (
+                                <Eye size={18} />
+                              )}
                             </button>
                           </td>
                           <td>
@@ -448,6 +511,9 @@ export default function Admin() {
                               <span className="stock featured-tag">
                                 Seçilmiş
                               </span>
+                            )}
+                            {p.hidden && (
+                              <span className="stock hidden-tag">Gizli</span>
                             )}
                           </td>
                           <td>

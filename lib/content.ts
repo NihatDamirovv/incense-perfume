@@ -6,7 +6,7 @@ import {
   type Brand,
 } from "../app/site-content";
 import { ApiError, database } from "./api";
-import { allProducts, seedStatements } from "./catalog";
+import { allProducts, storedProducts, seedStatements } from "./catalog";
 export const imageSchema = z
   .string()
   .regex(/^$|^\/api\/images\/[a-f0-9-]+\.(jpg|png|webp)$/);
@@ -131,10 +131,10 @@ async function legacyId(name: string) {
       .join("")
   );
 }
-export async function listBrands(): Promise<Brand[]> {
+export async function listBrands(includeHidden = false): Promise<Brand[]> {
   const [rows, products] = await Promise.all([
     database().prepare("SELECT data FROM brands").all<{ data: string }>(),
-    allProducts(),
+    includeHidden ? storedProducts() : allProducts(),
   ]);
   const merged = new Map<string, Brand>();
   for (const p of products) {
@@ -165,7 +165,7 @@ export async function listBrands(): Promise<Brand[]> {
 export async function saveBrand(raw: unknown, id?: string) {
   const data = brandSchema.parse(raw);
   await verifyImage(data.image);
-  const brands = await listBrands(),
+  const brands = await listBrands(true),
     old = id ? brands.find((b) => b.id === id) : undefined;
   if (id && !old) throw new ApiError(404, "Brend tapılmadı.", "NOT_FOUND");
   if (brands.some((b) => nameKey(b.name) === nameKey(data.name) && b.id !== id))
@@ -182,7 +182,7 @@ export async function saveBrand(raw: unknown, id?: string) {
       .bind(key, nameKey(data.name), JSON.stringify(brand)),
   );
   if (old) {
-    const products = (await allProducts()).filter(
+    const products = (await storedProducts()).filter(
       (p) => nameKey(p.brand) === nameKey(old.name),
     );
     for (const p of products)
@@ -216,7 +216,7 @@ export async function saveBrand(raw: unknown, id?: string) {
   return { ...brand, count: old?.count || 0 };
 }
 export async function removeBrand(id: string) {
-  const brand = (await listBrands()).find((b) => b.id === id);
+  const brand = (await listBrands(true)).find((b) => b.id === id);
   if (!brand) throw new ApiError(404, "Brend tapılmadı.", "NOT_FOUND");
   if (brand.count)
     throw new ApiError(

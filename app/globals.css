@@ -895,21 +895,56 @@ th {
   color: #888;
   font-weight: 400;
   background: #f6f6f6;
-  padding: 16px 20px;
+  padding: 16px 12px;
 }
 td {
   font-size: 13px;
-  padding: 12px 20px;
+  padding: 12px;
   border-top: 1px solid #eee;
 }
 .drag-cell {
-  width: 44px;
-  padding: 0 0 0 8px;
+  width: 1px;
+  padding: 0 0 0 6px;
 }
-.drag-handle {
-  display: grid;
+.drag-cell > * {
+  display: inline-grid;
+  vertical-align: middle;
+}
+.position-field {
+  width: 46px;
+  height: 34px;
+  padding: 0 4px;
+  border: 1px solid #ddd;
+  background: white;
+  font: inherit;
+  font-size: 16px;
+  text-align: center;
+}
+.position-field:focus {
+  border-color: #111;
+  outline: none;
+}
+.hide-toggle {
   place-items: center;
   width: 40px;
+  height: 40px;
+}
+.row-hidden .table-product,
+.row-hidden td:nth-child(n + 3):nth-child(-n + 5) {
+  opacity: 0.4;
+}
+.row-hidden .hide-toggle {
+  color: #b3261e;
+}
+.stock.hidden-tag {
+  margin-left: 6px;
+  border-color: #b3261e;
+  color: #b3261e;
+}
+.drag-handle {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
   height: 58px;
   padding: 0;
   border: 0;
