@@ -17,6 +17,8 @@ export const products = sqliteTable("products", {
   data: text("data").notNull(),
   // Admin paneldə əl ilə verilən yer; hələ yerləşdirilməyənlərdə NULL.
   sortOrder: integer("sort_order"),
+  // Kilidlidirsə, sort_order məhsulun siyahıdakı sabit yeridir.
+  locked: integer("locked", { mode: "boolean" }).notNull().default(false),
 });
 export const rateLimits = sqliteTable(
   "rate_limits",

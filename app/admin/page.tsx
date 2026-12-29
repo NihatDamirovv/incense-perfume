@@ -15,6 +15,8 @@ import {
   GripVertical,
   Eye,
   EyeOff,
+  Lock,
+  LockOpen,
   ArrowUpToLine,
 } from "lucide-react";
 import { type Product } from "../data";
@@ -25,6 +27,7 @@ import Bottle from "../bottle";
 import CmsPanel from "./cms-panel";
 import { useRowDrag } from "./use-row-drag";
 import PositionField from "./position-field";
+import { moveUnlocked } from "../../lib/product-order";
 import {
   defaultSettings,
   type SiteSettings,
@@ -164,7 +167,11 @@ export default function Admin() {
       setBusy(false);
     }
   }
-  async function saveOrder(next: Product[], done: string) {
+  async function saveOrder(
+    next: Product[],
+    done: string,
+    lock?: { id: string; locked: boolean },
+  ) {
     const previous = items;
     setItems(next);
     setBusy(true);
@@ -173,7 +180,7 @@ export default function Admin() {
       const r = await fetch("/api/products/order", {
         method: "PUT",
         headers,
-        body: JSON.stringify({ ids: next.map((p) => p.id) }),
+        body: JSON.stringify({ ids: next.map((p) => p.id), lock }),
       });
       const data = (await r.json()) as { error?: string };
       if (!r.ok) throw Error(data.error || "Sıra yadda saxlanmadı.");
@@ -187,16 +194,39 @@ export default function Admin() {
     }
   }
   function placeProduct(id: string, position: number) {
-    const moved = items.find((p) => p.id === id);
-    if (!moved || items[position - 1] === moved) return;
-    const next = items.filter((p) => p.id !== id);
-    next.splice(position - 1, 0, moved);
-    void saveOrder(next, `${moved.name}: yeni yeri ${position}.`);
+    const index = items
+      .slice(0, position - 1)
+      .filter((p) => !p.locked).length;
+    applyMove(id, index, items[position - 1]?.locked ? position : 0);
+  }
+  /** `index` kilidsiz parfümlər arasındakı yerdir. */
+  function applyMove(id: string, index: number, blocked = 0) {
+    const next = moveUnlocked(items, id, index);
+    const place = next.findIndex((p) => p.id === id);
+    if (place < 0) return;
+    const note = blocked ? `${blocked}-ci yer kilidlidir. ` : "";
+    if (next[place] === items[place]) {
+      if (note) setMessage(`${note}${next[place].name} yerində qaldı.`);
+      return;
+    }
+    void saveOrder(next, `${note}${next[place].name}: yeni yeri ${place + 1}.`);
+  }
+  function toggleLock(p: Product) {
+    const locked = !p.locked;
+    void saveOrder(
+      items.map((x) => (x.id === p.id ? { ...x, locked } : x)),
+      locked
+        ? `${p.name} ${positions.get(p.id)}-ci yerdə kilidləndi.`
+        : `${p.name} kilidi açıldı.`,
+      { id: p.id, locked },
+    );
   }
   function moveProduct(id: string, target: string, after: boolean) {
     const rest = items.filter((p) => p.id !== id);
     const at = rest.findIndex((p) => p.id === target);
-    if (at >= 0) placeProduct(id, at + (after ? 2 : 1));
+    if (at < 0) return;
+    const before = rest.slice(0, at + (after ? 1 : 0));
+    applyMove(id, before.filter((p) => !p.locked).length);
   }
   async function toggleHidden(p: Product) {
     setBusy(true);
@@ -436,18 +466,24 @@ export default function Admin() {
                           <td className="drag-cell">
                             <button
                               className="drag-handle"
-                              disabled={busy}
+                              disabled={busy || p.locked}
                               aria-label={
                                 p.name +
                                 " yerini dəyiş: sürüşdürün və ya yuxarı/aşağı ox düyməsini basın"
                               }
-                              title="Sürüşdürüb yerini dəyişin"
+                              title={
+                                p.locked
+                                  ? "Kilidlidir"
+                                  : "Sürüşdürüb yerini dəyişin"
+                              }
                               onPointerDown={(e) => drag.start(e, p.id)}
                               onKeyDown={(e) => {
                                 const up = e.key === "ArrowUp";
                                 if (!up && e.key !== "ArrowDown") return;
                                 e.preventDefault();
-                                const near = visible[i + (up ? -1 : 1)];
+                                const near = up
+                                  ? visible.slice(0, i).findLast((x) => !x.locked)
+                                  : visible.slice(i + 1).find((x) => !x.locked);
                                 if (near) moveProduct(p.id, near.id, !up);
                               }}
                             >
@@ -456,10 +492,32 @@ export default function Admin() {
                             <PositionField
                               value={positions.get(p.id)!}
                               max={items.length}
-                              disabled={busy}
+                              disabled={busy || !!p.locked}
                               label={p.name + " sıra nömrəsi"}
                               onMove={(n) => placeProduct(p.id, n)}
                             />
+                            <button
+                              className="icon lock-toggle"
+                              disabled={busy}
+                              aria-pressed={!!p.locked}
+                              aria-label={
+                                p.locked
+                                  ? p.name + " kilidini aç"
+                                  : p.name + " yerini kilidlə"
+                              }
+                              title={
+                                p.locked
+                                  ? "Yeri kilidlidir. Kilidi aç"
+                                  : "Yerini kilidlə"
+                              }
+                              onClick={() => toggleLock(p)}
+                            >
+                              {p.locked ? (
+                                <Lock size={17} />
+                              ) : (
+                                <LockOpen size={17} />
+                              )}
+                            </button>
                             <button
                               className="icon hide-toggle"
                               disabled={busy}
@@ -519,12 +577,14 @@ export default function Admin() {
                           <td>
                             <button
                               className="icon"
-                              disabled={busy || items[0]?.id === p.id}
+                              disabled={
+                                busy ||
+                                p.locked ||
+                                items.find((x) => !x.locked)?.id === p.id
+                              }
                               aria-label={p.name + " ən qabağa çıxar"}
                               title="Ən qabağa çıxar"
-                              onClick={() =>
-                                moveProduct(p.id, items[0].id, false)
-                              }
+                              onClick={() => applyMove(p.id, 0)}
                             >
                               <ArrowUpToLine size={17} />
                             </button>

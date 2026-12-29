@@ -239,11 +239,11 @@ try {
   );
   const ids = (await (await call("/api/catalog")).json()).map((p) => p.id);
   check(ids[0], created, "new product comes first");
-  const order = (list, headers = auth) =>
+  const order = (list, headers = auth, lock = undefined) =>
     call("/api/products/order", {
       method: "PUT",
       headers,
-      body: JSON.stringify({ ids: list }),
+      body: JSON.stringify({ ids: list, lock }),
     }).then(async (r) => {
       await r.text();
       return r.status;
@@ -262,6 +262,57 @@ try {
   check(await listed(), moved, "custom order persisted");
   check(await order(ids), 200, "original order restored");
   check(await listed(), ids, "restored order persisted");
+
+  const setLock = (id, locked, list = ids) =>
+    order(list, auth, { id, locked });
+  const extra = [];
+  const add = async () => {
+    const r = await call("/api/products", {
+      method: "POST",
+      headers: auth,
+      body: JSON.stringify({ ...product, name: "Lock Test " + extra.length }),
+    });
+    extra.push((await r.json()).data.id);
+    return extra.at(-1);
+  };
+  const drop = (id) =>
+    call("/api/products/" + id, { method: "DELETE", headers: auth });
+  const fixed = ids.slice(0, 3);
+  try {
+    for (const id of fixed) check(await setLock(id, true), 200, "lock place");
+    const a = await add();
+    const b = await add();
+    const withNew = [...fixed, b, a, ...ids.slice(3)];
+    check(await listed(), withNew, "new products land after locked places");
+    check(
+      await order([withNew[3], ...withNew.filter((id) => id !== b)]),
+      409,
+      "locked product cannot be displaced",
+    );
+    const swapped = [...fixed, a, b, ...ids.slice(3)];
+    check(await order(swapped), 200, "unlocked products can move");
+    check(await listed(), swapped, "locked places kept after move");
+    check(await setHidden(true), 200, "hide locked product");
+    check(await setHidden(false), 200, "edit locked product");
+    check(await listed(), swapped, "editing keeps the lock");
+    check(await seen("/api/catalog"), true, "locked product is public");
+    check(
+      (await (await call("/api/catalog")).text()).includes('"locked"'),
+      false,
+      "lock is not public",
+    );
+    check(
+      (await (await call("/api/catalog", { headers: auth })).json())
+        .filter((p) => p.locked)
+        .map((p) => p.id),
+      fixed,
+      "admin sees locks",
+    );
+  } finally {
+    for (const id of extra) await drop(id);
+    for (const id of fixed) await setLock(id, false);
+  }
+  check(await listed(), ids, "order kept after unlocking");
   const audit = await (
     await call("/api/admin/audit", { headers: auth })
   ).json();

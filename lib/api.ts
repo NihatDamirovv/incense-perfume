@@ -29,6 +29,8 @@ export const productSchema = z
     available: z.boolean(),
     featured: z.boolean().default(false),
     hidden: z.boolean().default(false),
+    // Qəbul olunur, amma saxlanmır: kilid yalnız sıra sorğusu ilə dəyişir.
+    locked: z.boolean().optional(),
     origin: z.enum(["", "Avropa", "Ərəb"]).optional(),
     seasons: z
       .array(z.enum(["Yaz", "Yay", "Payız", "Qış"]))

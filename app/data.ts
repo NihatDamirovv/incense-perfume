@@ -15,6 +15,8 @@ export type Product = {
   featured?: boolean;
   /** Müştərilərə göstərilmir, yalnız admin paneldə görünür. */
   hidden?: boolean;
+  /** Sıradakı yeri sabitdir. Yalnız admin sorğularında qaytarılır. */
+  locked?: boolean;
   origin?: string;
   seasons?: string[];
   variants?: { size: number; price: number; available: boolean }[];

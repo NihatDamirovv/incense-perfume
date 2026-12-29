@@ -1,0 +1,1 @@
+ALTER TABLE `products` ADD `locked` integer DEFAULT false NOT NULL;

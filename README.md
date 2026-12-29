@@ -40,7 +40,7 @@ Postman-da `baseUrl` və `adminToken` dəyişənlərini təyin edin. Tokeni payl
 | --------------- | -------------------- | ------------------------------------------- |
 | GET             | `/api/products`      | Filtrli, sıralanmış, səhifələnmiş kataloq   |
 | POST            | `/api/products`      | Məhsul yarat (admin)                        |
-| PUT             | `/api/products/order` | Məhsulların sırasını yadda saxla (admin)   |
+| PUT             | `/api/products/order` | Məhsulların sırası və yer kilidi (admin)   |
 | GET             | `/api/products/{id}` | Məhsul detalları                            |
 | PUT             | `/api/products/{id}` | Məhsulu tam yenilə (admin)                  |
 | DELETE          | `/api/products/{id}` | Məhsulu sil (admin)                         |

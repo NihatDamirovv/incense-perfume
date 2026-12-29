@@ -924,9 +924,23 @@ td {
   border-color: #111;
   outline: none;
 }
+.lock-toggle {
+  place-items: center;
+  width: 34px;
+  height: 40px;
+  color: #b0b0b0;
+}
+.lock-toggle[aria-pressed="true"] {
+  color: #111;
+}
+.position-field:disabled {
+  background: #f1f1f1;
+  color: #111;
+  opacity: 1;
+}
 .hide-toggle {
   place-items: center;
-  width: 40px;
+  width: 34px;
   height: 40px;
 }
 .row-hidden .table-product,

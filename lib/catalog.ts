@@ -2,6 +2,7 @@ import { samples, type Product } from "../app/data";
 import { ApiError, database, productSchema } from "./api";
 import { env } from "cloudflare:workers";
 import { z } from "zod";
+import { arrange } from "./product-order";
 import {
   productOrigin,
   matchesPrice,
@@ -15,18 +16,30 @@ export async function storedProducts() {
     // Yeni parfümlər (sort_order NULL) birinci, sonra admin paneldə verilən
     // sıra gəlir. Redaktə (UPSERT) nə rowid-i, nə də sort_order-i dəyişir.
     .prepare(
-      "SELECT data FROM products ORDER BY sort_order IS NOT NULL, sort_order, rowid DESC",
+      "SELECT data,sort_order,locked FROM products ORDER BY sort_order IS NOT NULL, sort_order, rowid DESC",
     )
-    .all<{ data: string }>();
-  return rows.results.length
-    ? rows.results
-        .map((r) => JSON.parse(r.data) as Stored)
-        .filter((p) => !p.deleted)
-    : samples;
+    .all<{ data: string; sort_order: number | null; locked: number }>();
+  if (!rows.results.length) return samples;
+  const free: Product[] = [];
+  const locked: { item: Product; slot: number }[] = [];
+  for (const r of rows.results) {
+    const p = JSON.parse(r.data) as Stored;
+    if (p.deleted) continue;
+    if (r.locked && r.sort_order !== null)
+      locked.push({ item: { ...p, locked: true }, slot: r.sort_order });
+    else free.push(p);
+  }
+  return arrange(free, locked);
 }
 /** Müştərilərin görə biləcəyi məhsullar. */
 export async function allProducts() {
-  return (await storedProducts()).filter((p) => !p.hidden);
+  return (await storedProducts())
+    .filter((p) => !p.hidden)
+    .map((p) => {
+      const shown = { ...p };
+      delete shown.locked;
+      return shown;
+    });
 }
 function findProduct(products: Product[], id: string) {
   const p = products.find((p) => p.id === id);
@@ -49,6 +62,7 @@ export async function seedStatements() {
 }
 export async function saveProduct(raw: unknown, id?: string) {
   const p = productSchema.parse(raw);
+  delete p.locked;
   if (id) findProduct(await storedProducts(), id);
   if (p.image) {
     const file = await env.BUCKET?.head(p.image.replace("/api/images/", ""));
@@ -89,16 +103,28 @@ const orderSchema = z
       .min(1)
       .max(3000)
       .refine((v) => new Set(v).size === v.length, "Məhsul təkrarlanır"),
+    lock: z.object({ id: z.string(), locked: z.boolean() }).strict().optional(),
   })
   .strict();
 export async function saveProductOrder(raw: unknown) {
-  const { ids } = orderSchema.parse(raw);
-  const current = new Set((await storedProducts()).map((p) => p.id));
-  if (ids.length !== current.size || ids.some((id) => !current.has(id)))
+  const { ids, lock } = orderSchema.parse(raw);
+  const products = await storedProducts();
+  const current = new Set(products.map((p) => p.id));
+  if (
+    ids.length !== current.size ||
+    ids.some((id) => !current.has(id)) ||
+    (lock && !current.has(lock.id))
+  )
     throw new ApiError(
       409,
       "Məhsul siyahısı dəyişib. Səhifəni yeniləyib yenidən cəhd edin.",
       "ORDER_CONFLICT",
+    );
+  if (products.some((p, i) => p.locked && ids[i] !== p.id))
+    throw new ApiError(
+      409,
+      "Kilidli parfümün yeri dəyişdirilə bilməz. Əvvəlcə kilidini açın.",
+      "PRODUCT_LOCKED",
     );
   const db = database();
   await db.batch([
@@ -108,11 +134,27 @@ export async function saveProductOrder(raw: unknown) {
         "UPDATE products SET sort_order=o.key FROM json_each(?) AS o WHERE products.id=o.value",
       )
       .bind(JSON.stringify(ids)),
+    ...(lock
+      ? [
+          db
+            .prepare("UPDATE products SET locked=? WHERE id=?")
+            .bind(lock.locked ? 1 : 0, lock.id),
+        ]
+      : []),
     db
       .prepare(
-        "INSERT INTO audit_log(id,action,product_id,created_at) VALUES (?,?,NULL,?)",
+        "INSERT INTO audit_log(id,action,product_id,created_at) VALUES (?,?,?,?)",
       )
-      .bind(crypto.randomUUID(), "product.reorder", Date.now()),
+      .bind(
+        crypto.randomUUID(),
+        !lock
+          ? "product.reorder"
+          : lock.locked
+            ? "product.lock"
+            : "product.unlock",
+        lock?.id ?? null,
+        Date.now(),
+      ),
   ]);
   return { ids };
 }

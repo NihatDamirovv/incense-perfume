@@ -165,6 +165,16 @@ const paths = {
               required: ["ids"],
               properties: {
                 ids: { type: "array", items: { type: "string" } },
+                lock: {
+                  type: "object",
+                  required: ["id", "locked"],
+                  description:
+                    "Fix or release one product at its place in ids. Locked products cannot be moved (409 PRODUCT_LOCKED).",
+                  properties: {
+                    id: { type: "string" },
+                    locked: { type: "boolean" },
+                  },
+                },
               },
             },
           },
